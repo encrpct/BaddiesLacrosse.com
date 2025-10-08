@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BayTown Baddies Lacrosse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Raleway:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+
+  <style>
+    /* Tailwind Custom Config */
+    .hover-underline-animation::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -2px;
+      left: 0;
+      background-color: #ff3eb5;
+      transition: width 0.3s ease;
+    }
+    .hover-underline-animation:hover::after {
+      width: 100%;
+    }
+
+    /* Smooth transitions */
+    .team-card {
+      transition: all 0.3s ease-in-out;
+    }
+    .team-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1), 0 0 0 2px #ff3eb5;
+    }
+    .btn-glow:hover {
+      box-shadow: 0 0 15px rgba(255, 62, 181, 0.6);
+    }
+
+    /* HERO SECTION */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .hero-slide {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100vh;
+      background-size: cover;
+      background-position: center center;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+    }
+    .hero-slide.active { opacity: 1; }
+    .slide-content {
+      position: absolute;
+      bottom: 10%;
+      left: 5%;
+      max-width: 600px;
+      color: white;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.8s ease 0.3s;
+    }
+    .hero-slide.active .slide-content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .slide-content h1 {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 3rem;
+      margin-bottom: 10px;
+      line-height: 1.1; /* decreased line height */
+    }
+    .slide-content p {
+      font-family: 'Raleway', sans-serif;
+      font-size: 1.2rem;
+      line-height: 1.6;
+    }
+    .slide-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: white;
+      opacity: 0.5;
+      cursor: pointer;
+      margin: 0 5px;
+      transition: opacity 0.3s ease;
+    }
+    .slide-indicator.active { opacity: 1; }
+    .indicators {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+    }
+
+    /* Header styling */
+    header {
+      border-bottom: 2px solid #ff3eb5;
+    }
+    .logo-circle {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    /* Submenu styles */
+    .submenu {
+      display: none;
+      position: absolute;
+      background-color: white;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      border-radius: 0.5rem;
+      padding: 0.5rem 0;
+      top: 100%;
+      left: 0;
+      z-index: 50;
+    }
+    .submenu a {
+      display: block;
+      padding: 0.5rem 1rem;
+      color: black;
+      white-space: nowrap;
+    }
+    .submenu a:hover {
+      background-color: #ffe4f3;
+      color: #ff3eb5;
+    }
+    .group:hover .submenu {
+      display: block;
+    }
+
+    .news-ticker {
+      background: linear-gradient(to right, rgba(249,247,244,0.9), rgba(249,247,244,0.7));
+    }
+
+    .news-container {
+      background-color: #e5e7eb; /* lighter gray */
+      color: #111827;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .news-item {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      position: absolute;
+      width: 100%;
+    }
+
+    .news-item.active {
+      opacity: 1;
+      position: relative;
+    }
+
+    .breaking-badge {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Section 7 Coaches custom styles - prefixed to prevent conflicts */
+    @import url('https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&display=swap');
+
+    .section7-body {
+      font-family: 'Raleway', sans-serif;
+      margin: 0;
+      background-color: #f8f9fc;
+    }
+
+    .section7-coach-notification {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      border-radius: 20px;
+      padding: 1.5rem;
+      gap: 1.25rem;
+      animation: section7-slideIn 0.8s ease forwards;
+      transition: transform 0.3s ease;
+      max-width: 90%;
+      margin: 0 auto;
+    }
+
+    .section7-coach-notification:hover {
+      transform: scale(1.03);
+      box-shadow: 0 12px 28px rgba(255,62,181,0.35);
+    }
+
+    .section7-coach-img {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid #ff3eb5;
+    }
+
+    .section7-coach-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .section7-coach-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #222;
+    }
+
+    .section7-team-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 0.375rem 0 0.625rem 0;
+    }
+
+    .section7-team-btn {
+      background: linear-gradient(135deg, #ff3eb5, #ff6ec7);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: none;
+      padding: 0.375rem 0.75rem;
+      border-radius: 20px;
+      cursor: default;
+      box-shadow: 0 2px 6px rgba(255,62,181,0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .section7-team-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(255,62,181,0.5);
+    }
+
+    .section7-coach-bio {
+      font-size: 0.9rem;
+      color: #444;
+      line-height: 1.5em;
+    }
+
+    @keyframes section7-slideIn {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes section7-slideOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-50px); }
+    }
+
+    .section7-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .section7-control-btn {
+      color: rgba(255, 62, 181, 0.9);
+      padding: 0.6rem;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: transparent;
+      border: none;
+    }
+
+    .section7-control-btn:hover {
+      background: #ff6ec7;
+      transform: scale(1.1);
+    }
+
+    .section7-control-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2;
+    }
+
+
+
+
+
+
+
+
+
+
+
+  .header-image-container {
+    width: 100%;
+    max-width:500px; /* max width for desktop */
+    margin: 0 auto;
+  }
+  .header-image-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  @media (max-width: 600px) {
+    .header-image-container {
+      max-width: 275px; /* max width for mobile */
+      padding: 0 15px; /* optional padding for small screens */
+    }
+  }
+
+
+
+
+
+
+  </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { 'baddie-pink': '#ff3eb5' },
+          fontFamily: {
+            'archivo': ['Archivo Black', 'sans-serif'],
+            'raleway': ['Raleway', 'sans-serif']
+          }
+        }
+      }
+    }
+
+  </script>
+</head>
+
+<body class="font-raleway bg-white section7-body">
+  <!-- HEADER -->
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+     <img src="logo2.png" alt=" ">
+        <span class="text-s font-raleway tracking-wide"> </span>
+      </div>
+      <nav class="hidden md:block relative">
+        <ul class="flex space-x-8 font-medium">
+          <li><a href="#" class="relative text-black hover:text-baddie-pink hover-underline-animation">Home</a></li>
+          <li class="relative group">
+            <a href="#teams" class="relative text-black hover:text-baddie-pink hover-underline-animation">Teams</a>
+            <!-- Submenu -->
+            <div class="submenu absolute">
+              <a href="# ">North Bay 2030-2031</a>
+              <a href="# ">East Bay 2030-2031</a>
+              <a href="# ">North Bay 2032-2033</a>
+
+<a href="# ">East Bay 2032-2033</a>
+<a href="# ">North Bay 2034-2035</a>
+<a href="# ">East Bay 2034-2035</a>
+
+
+            </div>
+          </li>
+          <li><a href="#schedule" class="relative text-black hover:text-baddie-pink hover-underline-animation">Schedule</a></li>
+          <li><a href="#about" class="relative text-black hover:text-baddie-pink hover-underline-animation">About Us</a></li>
+        </ul>
+      </nav>
+      <button class="md:hidden text-baddie-pink">
+        <i data-feather="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="hero">
+    <div class="hero-slide active" style="background-image:linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5)),url('SS3.jpg');">
+      <div class="slide-content">
+        <h1>PLAY BOLD. GROW STRONG</h1>
+        <p>Our programs build confident players with sharp game IQ, strong teamwork, and the mindset to lead&mdash;on and off the field.</p>
+      </div>
+    </div>
+    <div class="hero-slide" style="background-image:linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5)),url('SS1.jpg');">
+      <div class="slide-content">
+        <h1>EMPOWERING THE NEXT GENERATION</h1>
+        <p>Through elite girls lacrosse programs across the North & East Bay. We build confidence, skill, and leadership in every player&mdash;from beginners to rising all-stars.</p>
+      </div>
+    </div>
+    <div class="hero-slide" style="background-image:linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5)),url('SS2.jpg');">
+      <div class="slide-content">
+        <h1>LEARN FROM THE BEST</h1>
+        <p>Our coaching staff includes former collegiate players and certified trainers dedicated to developing the next generation of women athletes.</p>
+      </div>
+    </div>
+    <div class="indicators">
+      <div class="slide-indicator active" data-slide="0"></div>
+      <div class="slide-indicator" data-slide="1"></div>
+      <div class="slide-indicator" data-slide="2"></div>
+    </div>
+  </section>
+
+  <!-- NEWS TICKER -->
+  <div class="flex items-center justify-center">
+    <div
+      id="newsBar"
+      class="news-container rounded-0xl px-[50px] py-0 max-w-8xl w-full relative overflow-hidden bg-gray-200 shadow-lg"
+    >
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6 mt-4">
+        <div class="flex items-center space-x-3"> </div>
+</div>
+
+     
+
+      <!-- Progress Bar -->
+      <div class="mt-4 mb-4 bg-gray-300 rounded-full h-1">
+        <div
+          id="progress-bar"
+          class="  h-1 rounded-full w-0 transition-all duration-5000"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAMS SECTION -->
+  <section id="teams" class="py-16 bg-gray-50">
+    <div class="container mx-auto px-6 text-center">
+
+
+<center>
+<img src="logo-01.png" alt=" "><br>
+<span class="responsive-spacing" style="letter-spacing: 0.8vw;">Elite girls lacrosse programs across the North & East Bay.
+</span>
+
+
+<div class="header-image-container">
+<br>
+
+
+</div><br>
+<span class="responsive-spacing" style="letter-spacing: 0.8vw; font-weight: bold;">
+  - TEAM PROGRAMS -
+</span>
+
+</center>
+<br>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        <div id="varsity" class="team-card bg-white rounded-2xl p-6 shadow hover:shadow-lg">
+          <img src="2030_1.jpg" alt=" " class="rounded-xl mb-4 w-full h-56 object-cover" />
+          <p>Team Program.</p><h3 class="font-archivo text-xl mb-2">North Bay 2030-2031</h3>
+          
+        </div>
+
+        <div id="varsity" class="team-card bg-white rounded-2xl p-6 shadow hover:shadow-lg">
+          <img src="2030_2.jpg" alt=" " class="rounded-xl mb-4 w-full h-56 object-cover" />
+         <p>Team Program.</p> <h3 class="font-archivo text-xl mb-2">North Bay 2032-2033</h3>
+      
+        </div>
+
+        <div id="varsity" class="team-card bg-white rounded-2xl p-6 shadow hover:shadow-lg">
+          <img src="2032_1.jpg" alt=" " class="rounded-xl mb-4 w-full h-56 object-cover" />
+         <p>Team Program.</p> <h3 class="font-archivo text-xl mb-2">North Bay 2034-2035</h3>
+      
+        </div>
+
+        <div id="varsity" class="team-card bg-white rounded-2xl p-6 shadow hover:shadow-lg">
+          <img src="2032_2.jpg" alt=" " class="rounded-xl mb-4 w-full h-56 object-cover" />
+         <p>Team Program.</p> <h3 class="font-archivo text-xl mb-2">East Bay 2030-2031</h3>
+   
+        </div>
+
+        <div id="varsity" class="team-card bg-white rounded-2xl p-6 shadow hover:shadow-lg">
+          <img src="2033_1.jpg" alt=" " class="rounded-xl mb-4 w-full h-56 object-cover" />
+         <p>Team Program.</p> <h3 class="font-archivo text-xl mb-2">East Bay 2032-2033</h3>
+ 
+        </div>
+
+        <div id="varsity" class="team-card bg-white rounded-2xl p-6 shadow hover:shadow-lg">
+          <img src="2033_2.jpg" alt=" " class="rounded-xl mb-4 w-full h-56 object-cover" />
+         <p>Team Program.</p> <h3 class="font-archivo text-xl mb-2">East Bay  2034-2035</h3>
+ 
+        </div>
+
+      </div>
+      <br /><br />
+
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: center;
+          background: black;
+          border-radius: 16px;
+          padding: 40px 25px;
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+          max-width: 100%;
+          margin: 40px auto;
+          gap: 30px;
+        "
+      >
+        <!-- Mission Image -->
+        <img
+          src="at1.jpg"
+          alt="Our Mission"
+          style="
+            flex: 1 1 320px;
+            max-width: 450px;
+            width: 100%;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            object-fit: cover;
+          "
+        />
+
+        <!-- Mission Text -->
+        <div style="flex: 1 1 320px; text-align: left">
+          <p
+            style="
+              font-family: ' ';
+              font-size: 17px;
+              line-height: 1.7;
+              color: #333;
+              text-align: left;
+              margin: 0;
+            "
+          >
+            <div
+              style="
+                position: relative;
+                display: inline-block;
+                font-size: 18px;
+                line-height: 1.6;
+                text-align: left;
+                background: linear-gradient(
+                  90deg,
+                  #ff3eb5 0%,
+                  #000000 45%,
+                  #ff3eb5 50%,
+                  #000000 55%,
+                  #000000 100%
+                );
+                background-size: 200%;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: #dddddd;
+                animation: sweep 9s linear infinite;
+              "
+            >
+              <div
+                style="
+                  width: 100%;
+                  max-width: 1100px;
+                  margin: 40px auto;
+                  overflow: hidden;
+                "
+              >
+                <img
+                  src="msn.png"
+                  alt="Our Mission"
+                  style="width: 100%; height: auto; display: block; object-fit: cover"
+                />
+              </div>
+
+              <p
+                style="
+              
+                  font-size: 16px;
+                  line-height: 1.5;
+                  color: #333;
+                  text-align: left;
+                  margin: 0;
+                "
+              >
+                Build confident, skilled, and inspired players&mdash;on and off the
+                field. From beginners to future collegiate stars, we provide
+                high-energy coaching, elite training environments, and unforgettable
+                team experiences. Whether you're joining us for summer camps, academy
+                sessions, or year-round development, the Baddies community is where
+                passion meets purpose. We play hard, cheer louder, and rise
+                together.
+              </p>
+            </div>
+
+            <style>
+              @keyframes sweep {
+                0% {
+                  background-position: -200% 0;
+                }
+                100% {
+                  background-position: 200% 0;
+                }
+              }
+            </style>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- SECTION 7 (Baddies Coaches) inserted here -->
+  <section
+    id="section7"
+    class="relative w-full min-h-screen bg-cover bg-center bg-fixed flex flex-col justify-center items-center overflow-hidden py-20 px-5"
+    style="background-image: url('Coach-Bg.jpg');"
+  >
+    <div class="absolute inset-0 backdrop-blur-sm z-10"></div>
+
+    <div class="relative z-20 max-w-2xl w-full text-center text-white">
+      <h2 class="section7-coaches-title text-2xl md:text-3xl font-bold mb-8">
+       
+<div class="header-image-container">
+  <img src="chs.png" alt=" ">
+</div>
+      </h2>
+
+      <!-- Coach 1 -->
+      <div class="section7-coach-notification" id="coach1">
+        <div class="section7-coach-img">
+          <img src="mg.png" alt="Coach Maggie Schneidereith" />
+        </div>
+        <div class="section7-coach-info">
+          <div class="section7-coach-name">Maggie Schneidereith</div>
+          <div class="section7-team-buttons">
+            <button class="section7-team-btn">North Bay Baddies</button>
+            <button class="section7-team-btn">East Bay Baddies</button>
+          </div>
+          <div class="section7-coach-bio">
+            Johns Hopkins attacker (2016–2021), Tewaaraton Award Watch List nominee,
+            Head Coach at UC Santa Barbara, Assistant Coach at UC Davis (2021–2024).
+          </div>
+        </div>
+      </div>
+
+      <!-- Coach 2 -->
+      <div class="section7-coach-notification" id="coach2">
+        <div class="section7-coach-img">
+          <img src="C2.jpg" alt="Coach Victoria Tucci" />
+        </div>
+        <div class="section7-coach-info">
+          <div class="section7-coach-name">Victoria Tucci</div>
+          <div class="section7-team-buttons">
+            <button class="section7-team-btn">North Bay Baddies</button>
+          </div>
+          <div class="section7-coach-bio">
+            Assistant Coach - UC Davis. Brings leadership and dedication from her
+            years of elite collegiate experience.
+          </div>
+        </div>
+      </div>
+
+      <!-- Coach 3 -->
+      <div class="section7-coach-notification" id="coach3">
+        <div class="section7-coach-img">
+          <img src="C3.jpg" alt="Coach Sage Madden" />
+        </div>
+        <div class="section7-coach-info">
+          <div class="section7-coach-name">Sage Madden</div>
+          <div class="section7-team-buttons">
+            <button class="section7-team-btn">East Bay Baddies</button>
+          </div>
+          <div class="section7-coach-bio">
+            Under Armour All-American, 2x Captain Carondelet, DVAL MVP. Known for
+            energy, positivity, and player growth.
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="section7-controls">
+        <button
+          id="section7-prev-btn"
+          class="section7-control-btn"
+          title="Previous"
+        >
+          <i data-feather="chevron-left"></i>
+        </button>
+        <button id="section7-pause-btn" class="section7-control-btn" title="Pause/Play">
+          <i data-feather="pause"></i>
+        </button>
+        <button id="section7-next-btn" class="section7-control-btn" title="Next">
+          <i data-feather="chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+ 
+
+
+
+
+
+<div style="
+  width: 100%; 
+  background-color: #6cace4; 
+  padding: 40px 20px; 
+  box-sizing: border-box; 
+  text-align: center; 
+ 
+  color: white;
+
+  /* Background image related */
+  background-image: url('bdys.png');
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: auto 500px; /* adjust height to fit background image height */
+  min-height: 700px; /* set min height same as background image height */
+">
+<br>
+
+<br>
+
+<br> 
+
+ <div class="header-image-container" style="max-width: 600px; margin: 0 auto;">
+    <img src="nws.png" alt=" " style="max-width: 100%; height: auto;">
+  </div>
+  <br>
+  <p style="margin: 0 0 25px; font-size: 1.3em; opacity: 0.9;">
+    We're gearing up for new tryouts,<br>
+    elite coaching sessions, and top-class events<br>
+    and we want you with us! Be the first one who knows all the latest updates
+  </p>
+  <form style="max-width: 500px; margin: 0 auto; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+    <input 
+      type="email" 
+      placeholder="Enter your email address" 
+      style="flex: 1 1 250px; padding: 15px 20px; font-size: 1em; border: none; border-radius: 30px; outline: none;"
+      required
+    >
+   <button class="section7-team-btn">Get Updates</button>
+  </form>
+</div>
+
+
+<!-- Elfsight Instagram Feed | Untitled Instagram Feed -->
+<script src="https://elfsightcdn.com/platform.js" async></script>
+<div class="elfsight-app-86d1137a-23e4-4296-9be3-74aa14986b75" data-elfsight-app-lazy></div>
+
+  <!-- FOOTER (unchanged) -->
+  <footer class="bg-black text-gray-300 py-12">
+    <div class="container mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <h3 class="text-xl font-archivo text-white mb-4">QUICK LINKS</h3>
+          <ul class="space-y-2">
+            <li>
+              <a href="#" class="hover:text-baddie-pink transition-colors">Home</a>
+            </li>
+            <li>
+              <a href="#teams" class="hover:text-baddie-pink transition-colors">Teams</a>
+            </li>
+            <li>
+              <a href="#schedule" class="hover:text-baddie-pink transition-colors"
+                >Schedule</a
+              >
+            </li>
+            <li>
+              <a href="#about" class="hover:text-baddie-pink transition-colors"
+                >About Us</a
+              >
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xl font-archivo text-white mb-4">CONTACT US</h3>
+          <div class="space-y-3">
+            <div class="flex items-start">
+              <i data-feather="mail" class="mr-3 mt-1 w-4 h-4"></i
+              ><span>Maggie@BaddiesLacrosse.com</span>
+            </div>
+            <div class="flex items-start">
+              <i data-feather="map-pin" class="mr-3 mt-1 w-4 h-4"></i
+              ><span>North Bay - 
+Redwood High School, CA
+</span>
+            </div>
+
+ 
+
+
+ <div class="flex items-start">
+              <i data-feather="map-pin" class="mr-3 mt-1 w-4 h-4"></i
+              ><span>East Bay - 
+Diablo Vista Middle School, CA
+
+
+</span>
+            </div>
+
+
+<div class="flex items-start">
+              <i data-feather="phone" class="mr-3 mt-1 w-4 h-4"></i
+              ><span>+1 888-501-4999
+
+
+
+</span>
+            </div>
+            <div class="flex items-center space-x-4 mt-4">
+              <a href="#" class="hover:text-baddie-pink"
+                ><i data-feather="facebook"></i
+              ></a>
+              <a href="#" class="hover:text-baddie-pink"
+                ><i data-feather="instagram"></i
+              ></a>
+          
+             
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-xl font-archivo text-white mb-4">NEWSLETTER</h3>
+          <p class="mb-4">Stay updated with our latest news and events</p>
+          <form class="flex">
+            <input
+              type="email"
+              placeholder="Your Email"
+              class="px-4 py-2 rounded-l-lg bg-gray-700 text-white focus:ring-baddie-pink w-full"
+            />
+            <button
+              type="submit"
+              class="bg-baddie-pink text-white px-4 py-2 rounded-r-lg hover:bg-opacity-90 transition"
+            >
+              <i data-feather="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="border-t border-gray-800 mt-8 pt-8 text-center">
+        <p>&copy; 2025 BayTown Baddies Lacrosse Club. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    feather.replace();
+
+    // Hero Slideshow
+    const slides = document.querySelectorAll(".hero-slide");
+    const indicators = document.querySelectorAll(".slide-indicator");
+    let currentSlide = 0;
+
+    function showSlide(index) {
+      slides.forEach((s) => s.classList.remove("active"));
+      indicators.forEach((i) => i.classList.remove("active"));
+      slides[index].classList.add("active");
+      indicators[index].classList.add("active");
+      currentSlide = index;
+    }
+
+    function nextSlide() {
+      showSlide((currentSlide + 1) % slides.length);
+    }
+
+    setInterval(nextSlide, 5000);
+    indicators.forEach((ind, i) => ind.addEventListener("click", () => showSlide(i)));
+
+    // News ticker functions
+    let currentIndex = 0;
+    let isPaused = false;
+    let interval;
+    const newsItems = document.querySelectorAll(".news-item");
+    const progressBar = document.getElementById("progress-bar");
+
+    function showNextNews() {
+      newsItems[currentIndex].classList.remove("active");
+      currentIndex = (currentIndex + 1) % newsItems.length;
+      newsItems[currentIndex].classList.add("active");
+      resetProgress();
+    }
+
+    function startRotation() {
+      interval = setInterval(showNextNews, 5000);
+      progressBar.style.transition = "none";
+      progressBar.style.width = "0%";
+      setTimeout(() => {
+        progressBar.style.transition = "width 5s linear";
+        progressBar.style.width = "100%";
+      }, 50);
+    }
+
+    function resetProgress() {
+      progressBar.style.transition = "none";
+      progressBar.style.width = "0%";
+      setTimeout(() => {
+        progressBar.style.transition = "width 5s linear";
+        progressBar.style.width = "100%";
+      }, 50);
+    }
+
+    function toggleNews() {
+      const pauseIcon = document.getElementById("pause-icon");
+      if (isPaused) {
+        startRotation();
+        pauseIcon.setAttribute("data-feather", "pause");
+      } else {
+        clearInterval(interval);
+        progressBar.style.transition = "none";
+        pauseIcon.setAttribute("data-feather", "play");
+      }
+      isPaused = !isPaused;
+      feather.replace();
+    }
+
+    function closeNews() {
+      const bar = document.getElementById("newsBar");
+      bar.style.transition = "opacity 0.5s ease";
+      bar.style.opacity = "0";
+      setTimeout(() => bar.remove(), 300);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      feather.replace();
+      startRotation();
+      section7ShowCoach(0);
+      section7StartRotation();
+    });
+
+    // Section7 coach slider JS (prefixed with section7-)
+    const section7Notifications = document.querySelectorAll(".section7-coach-notification");
+    let section7Current = 0;
+    let section7Interval;
+    let section7Paused = false;
+
+    function section7ShowCoach(index) {
+      section7Notifications.forEach(note => {
+        note.style.display = "none";
+        note.style.animation = "";
+      });
+      section7Notifications[index].style.display = "flex";
+      section7Notifications[index].style.animation = "section7-slideIn 0.8s ease forwards";
+      section7Current = index;
+    }
+
+    function section7NextCoach() {
+      let nextIndex = (section7Current + 1) % section7Notifications.length;
+      section7ShowCoach(nextIndex);
+    }
+
+    function section7PrevCoach() {
+      let prevIndex = (section7Current - 1 + section7Notifications.length) % section7Notifications.length;
+      section7ShowCoach(prevIndex);
+    }
+
+    function section7StartRotation() {
+      section7Interval = setInterval(section7NextCoach, 4000);
+    }
+
+    function section7StopRotation() {
+      clearInterval(section7Interval);
+    }
+
+    // Controls
+    const section7PauseBtn = document.getElementById("section7-pause-btn");
+    const section7NextBtn = document.getElementById("section7-next-btn");
+    const section7PrevBtn = document.getElementById("section7-prev-btn");
+
+    section7PauseBtn.addEventListener("click", () => {
+      const icon = section7PauseBtn.querySelector("i");
+      if (!section7Paused) {
+        section7StopRotation();
+        icon.setAttribute("data-feather", "play");
+        section7Paused = true;
+      } else {
+        section7StartRotation();
+        icon.setAttribute("data-feather", "pause");
+        section7Paused = false;
+      }
+      feather.replace();
+    });
+
+    section7NextBtn.addEventListener("click", section7NextCoach);
+    section7PrevBtn.addEventListener("click", section7PrevCoach);
+  </script>
+</body>
+</html>
