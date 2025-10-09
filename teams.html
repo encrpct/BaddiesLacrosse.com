@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BayTown Baddies Lacrosse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Raleway:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+
+  <style>
+    /* Tailwind Custom Config */
+    .hover-underline-animation::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -2px;
+      left: 0;
+      background-color: #ff3eb5;
+      transition: width 0.3s ease;
+    }
+    .hover-underline-animation:hover::after {
+      width: 100%;
+    }
+
+    /* Smooth transitions */
+    .team-card {
+      transition: all 0.3s ease-in-out;
+    }
+    .team-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1), 0 0 0 2px #ff3eb5;
+    }
+    .btn-glow:hover {
+      box-shadow: 0 0 15px rgba(255, 62, 181, 0.6);
+    }
+
+    /* HERO SECTION */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .hero-slide {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100vh;
+      background-size: cover;
+      background-position: center center;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+    }
+    .hero-slide.active { opacity: 1; }
+    .slide-content {
+      position: absolute;
+      bottom: 10%;
+      left: 5%;
+      max-width: 600px;
+      color: white;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.8s ease 0.3s;
+    }
+    .hero-slide.active .slide-content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .slide-content h1 {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 3rem;
+      margin-bottom: 10px;
+      line-height: 1.1; /* decreased line height */
+    }
+    .slide-content p {
+      font-family: 'Raleway', sans-serif;
+      font-size: 1.2rem;
+      line-height: 1.6;
+    }
+    .slide-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: white;
+      opacity: 0.5;
+      cursor: pointer;
+      margin: 0 5px;
+      transition: opacity 0.3s ease;
+    }
+    .slide-indicator.active { opacity: 1; }
+    .indicators {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+    }
+
+    /* Header styling */
+    header {
+      border-bottom: 2px solid #ff3eb5;
+    }
+    .logo-circle {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    /* Submenu styles */
+    .submenu {
+      display: none;
+      position: absolute;
+      background-color: white;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      border-radius: 0.5rem;
+      padding: 0.5rem 0;
+      top: 100%;
+      left: 0;
+      z-index: 50;
+    }
+    .submenu a {
+      display: block;
+      padding: 0.5rem 1rem;
+      color: black;
+      white-space: nowrap;
+    }
+    .submenu a:hover {
+      background-color: #ffe4f3;
+      color: #ff3eb5;
+    }
+    .group:hover .submenu {
+      display: block;
+    }
+
+    .news-ticker {
+      background: linear-gradient(to right, rgba(249,247,244,0.9), rgba(249,247,244,0.7));
+    }
+
+    .news-container {
+      background-color: #e5e7eb; /* lighter gray */
+      color: #111827;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .news-item {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      position: absolute;
+      width: 100%;
+    }
+
+    .news-item.active {
+      opacity: 1;
+      position: relative;
+    }
+
+    .breaking-badge {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Section 7 Coaches custom styles - prefixed to prevent conflicts */
+    @import url('https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&display=swap');
+
+    .section7-body {
+      font-family: 'Raleway', sans-serif;
+      margin: 0;
+      background-color: #f8f9fc;
+    }
+
+    .section7-coach-notification {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      border-radius: 20px;
+      padding: 1.5rem;
+      gap: 1.25rem;
+      animation: section7-slideIn 0.8s ease forwards;
+      transition: transform 0.3s ease;
+      max-width: 90%;
+      margin: 0 auto;
+    }
+
+    .section7-coach-notification:hover {
+      transform: scale(1.03);
+      box-shadow: 0 12px 28px rgba(255,62,181,0.35);
+    }
+
+    .section7-coach-img {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid #ff3eb5;
+    }
+
+    .section7-coach-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .section7-coach-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #222;
+    }
+
+    .section7-team-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 0.375rem 0 0.625rem 0;
+    }
+
+    .section7-team-btn {
+      background: linear-gradient(135deg, #ff3eb5, #ff6ec7);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: none;
+      padding: 0.375rem 0.75rem;
+      border-radius: 20px;
+      cursor: default;
+      box-shadow: 0 2px 6px rgba(255,62,181,0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .section7-team-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(255,62,181,0.5);
+    }
+
+    .section7-coach-bio {
+      font-size: 0.9rem;
+      color: #444;
+      line-height: 1.5em;
+    }
+
+    @keyframes section7-slideIn {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes section7-slideOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-50px); }
+    }
+
+    .section7-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .section7-control-btn {
+      color: rgba(255, 62, 181, 0.9);
+      padding: 0.6rem;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: transparent;
+      border: none;
+    }
+
+    .section7-control-btn:hover {
+      background: #ff6ec7;
+      transform: scale(1.1);
+    }
+
+    .section7-control-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2;
+    }
+
+
+
+
+
+    
+        #EN_section3 {
+            padding: 4rem 0;
+        }
+
+  /* Fixed gradient animations */
+        .gradient-animation-1 {
+            background: linear-gradient(135deg, #ff3eb5 0%, #ff3eb5 100%);
+            background-size: 200% 200%;
+            animation: gradientAnimation1 12s ease infinite;
+        }
+
+
+
+  .header-image-container {
+    width: 100%;
+    max-width:500px; /* max width for desktop */
+    margin: 0 auto;
+  }
+  .header-image-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  @media (max-width: 600px) {
+    .header-image-container {
+      max-width: 275px; /* max width for mobile */
+      padding: 0 15px; /* optional padding for small screens */
+    }
+  }
+
+
+.schedule-card {
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(200, 200, 200, 0.2);
+  box-shadow: 0 8px 30px rgba(180, 180, 180, 0.15);
+  transition: all 0.3s ease;
+}
+
+.schedule-card:hover {
+  box-shadow: 0 12px 40px rgba(160, 160, 160, 0.25);
+}
+
+.table-row {
+  transition: all 0.3s ease;
+  border-left: 4px solid transparent;
+}
+
+.table-row:hover {
+  border-left-color: #a3a3a3; /* gray accent */
+  transform: translateX(4px);
+  background: linear-gradient(to right, #f2f2f2, #fafafa);
+}
+
+/* alternating row colors */
+.table-row:nth-child(odd) {
+  background-color: #ffffff;
+}
+
+.table-row:nth-child(even) {
+  background-color: #f7f7f7;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+@media (hover: hover) {
+  .table-row:hover {
+    background: linear-gradient(to right, #eaeaea, #f5f5f5);
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.glass-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(20px);
+  color: gray-400;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 12px 32px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  letter-spacing: 0.5px;
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.6) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-25deg);
+  transition: all 0.6s ease;
+}
+
+.glass-btn:hover::before {
+  left: 125%;
+}
+
+.glass-btn:hover {
+  background: #ff3eb5;
+  box-shadow: 0 8px 30px rgba(180, 180, 180, 0.3);
+  transform: translateY(-2px);
+  color: white;
+}
+
+.glass-btn:active {
+  transform: scale(0.97);
+}
+
+
+
+
+
+
+
+  /* SECTION 8 COACH CARDS */
+    .section8-coach-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem;
+        justify-content: center;
+        align-items: stretch;
+        margin-bottom: 2.5rem;
+    }
+    .section8-coach-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        background: rgba(255,255,255,0.95);
+        box-shadow: 0 8px 22px rgba(0,0,0,0.13);
+        border-radius: 18px;
+        padding: 1.5rem 1.2rem 1.2rem 1.2rem;
+        gap: 1.25rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        flex: 1 1 calc(33.33% - 1.33rem); /* 3 cards per row */
+        max-width: 480px;
+    }
+    .section8-coach-card:hover {
+        transform: scale(1.045);
+        box-shadow: 0 12px 32px rgba(255,62,181,0.19);
+    }
+    .section8-coach-img {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 3px solid #ff3eb5;
+        margin-bottom: 0.4rem;
+    }
+    .section8-coach-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .section8-coach-name {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #222;
+        margin-bottom: 5px;
+    }
+    .section8-team-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+        margin: 0.15rem 0 0.72rem 0;
+    }
+    .section8-team-btn {
+        background: linear-gradient(135deg, #ff3eb5, #ff6ec7);
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: none;
+        padding: 0.375rem 0.72rem;
+        border-radius: 20px;
+        cursor: default;
+        box-shadow: 0 2px 6px rgba(255,62,181,0.3);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .section8-team-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(255,62,181,0.5);
+    }
+    .section8-coach-bio {
+        font-size: 1rem;
+        color: #444;
+        line-height: 1.54em;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .section8-coach-card {
+            flex: 1 1 calc(50% - 1rem); /* 2 cards per row on medium screens */
+            max-width: 45%;
+        }
+    }
+    @media (max-width: 640px) {
+        .section8-coach-cards {
+            flex-direction: column;
+            gap: 1.2rem;
+            padding: 0 0.4rem;
+        }
+        .section8-coach-card {
+            flex: 1 1 100%;
+            max-width: 97vw;
+        }
+    }
+
+
+
+
+  .collage-item {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .collage-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+        .polaroid-effect {
+            background: white;
+            padding: 0.5rem 0.5rem 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: rotate(var(--rotate));
+        }
+        .polaroid-effect:hover {
+            transform: rotate(0deg) scale(1.05);
+        }
+
+  </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { 'baddie-pink': '#ff3eb5' },
+          fontFamily: {
+            'archivo': ['Archivo Black', 'sans-serif'],
+            'raleway': ['Raleway', 'sans-serif']
+          }
+        }
+      }
+    }
+
+  </script>
+</head>
+
+<body class="font-raleway bg-white section7-body">
+  <!-- HEADER -->
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+     <img src="logo2.png" alt=" ">
+        <span class="text-s font-raleway tracking-wide"> </span>
+      </div>
+      <nav class="hidden md:block relative">
+        <ul class="flex space-x-8 font-medium">
+          <li><a href="#" class="relative text-black hover:text-baddie-pink hover-underline-animation">Home</a></li>
+          <li class="relative group">
+            <a href="#teams" class="relative text-black hover:text-baddie-pink hover-underline-animation">Teams</a>
+            <!-- Submenu -->
+            <div class="submenu absolute">
+              <a href="# ">North Bay 2030-2031</a>
+              <a href="# ">East Bay 2030-2031</a>
+              <a href="# ">North Bay 2032-2033</a>
+
+<a href="# ">East Bay 2032-2033</a>
+<a href="# ">North Bay 2034-2035</a>
+<a href="# ">East Bay 2034-2035</a>
+
+
+            </div>
+          </li>
+          <li><a href="#schedule" class="relative text-black hover:text-baddie-pink hover-underline-animation">Schedule</a></li>
+          <li><a href="#about" class="relative text-black hover:text-baddie-pink hover-underline-animation">About Us</a></li>
+        </ul>
+      </nav>
+      <button class="md:hidden text-baddie-pink">
+        <i data-feather="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="hero">
+    <div class="hero-slide active" style="background-image:linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5)),url('2030_1Banner.jpg');">
+      <div class="slide-content">
+        <h1>Team Program <br> 2030-2031</h1>
+        <p>North Bay Baddies</p>
+      </div>
+    </div>
+    <div class="hero-slide" style="background-image:linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5)),url('2030_1Banner.jpg');">
+      <div class="slide-content">
+       <h1>Team Program <br> 2030-2031</h1>
+        <p>North Bay Baddies</p>
+      </div>
+    </div>
+    <div class="hero-slide" style="background-image:linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5)),url('2030_1Banner.jpg');">
+      <div class="slide-content">
+        <h1>Team Program <br> 2030-2031</h1>
+        <p>North Bay Baddies</p>
+      </div>
+    </div>
+    <div class="indicators">
+      <div class="slide-indicator active" data-slide="0"></div>
+      <div class="slide-indicator" data-slide="1"></div>
+      <div class="slide-indicator" data-slide="2"></div>
+    </div>
+  </section>
+   
+<br><br><br>
+<center>
+  <span class="responsive-spacing" style="letter-spacing: 0.2vw; font-weight: bold;">
+  - FALL/WINTER PRACTICE SCHEDULE   -
+</span>
+<br><span style="background-color: rgba(0, 0, 0, 0.2); letter-spacing: 0.2vw; color: #fff; padding: 4px 8px; border-radius: 4px; font-weight: 500; font-size: 26px;">
+  2025
+</span>
+</center>
+
+
+<br>
+
+ <div class="max-w-6xl mx-auto">
+    <!-- Responsive Schedule Card -->
+    <div class="schedule-card rounded-3xl p-6 md:p-8 animate-fade-in-up" style="animation-delay: 0.2s;">
+      <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6 text-center">
+        
+      </h2>
+      <div class="overflow-x-auto">
+        <div class="grid gap-4">
+
+          <!-- Reusable Schedule Row -->
+         
+<!-- Schedule Rows -->
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Sep 14, 2025</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Sep 21, 2025</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Sep 28, 2025</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Oct 5, 2025</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Oct 19, 2025</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Nov 2, 2025</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Nov 9, 2025</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Nov 16, 2025</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Nov 23, 2025</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Nov 30, 2025</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Dec 14, 2025</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Jan 4, 2026</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+<div class="table-row grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-center p-4 rounded-xl shadow-sm">
+  <div class="flex items-center mb-1 md:mb-0">
+    <i data-feather="calendar" class="w-4 h-4 text-pink-400 mr-2"></i>
+    <span class="font-semibold text-gray-900 text-sm md:text-base">Jan 11, 2026</span>
+  </div>
+  <div class="text-gray-600 font-medium text-sm md:text-base">Sunday</div>
+  <div class="flex items-center text-sm md:text-base text-gray-700">
+    <i data-feather="map-pin" class="w-4 h-4 text-pink-400 mr-2"></i>
+    Redwood High School
+  </div>
+  <div class="flex items-center text-sm md:text-base font-medium text-gray-900">
+    <i data-feather="clock" class="w-4 h-4 text-pink-400 mr-2"></i>
+    9:00am – 11:00am
+  </div>
+</div>
+
+
+
+
+        </div>
+      </div>
+    </div>
+ </div>
+<br><br><br>
+  <!-- SECTION 7 (Baddies Coaches) inserted here -->
+  <section
+    id="section7"
+    class="relative w-full min-h-screen bg-cover bg-center bg-fixed flex flex-col justify-center items-center overflow-hidden py-20 px-5"
+    style="background-image: url('eve.jpg');"
+  >
+    <div class="absolute inset-0 backdrop-blur-sm z-10"></div>
+
+    <div class="relative z-20 max-w-2xl w-full text-center text-white">
+      <h2 class="section7-coaches-title text-2xl md:text-3xl font-bold mb-8">
+            <span style="background-color: rgba(0, 0, 0, 0.2); color: #fff; padding: 4px 8px; border-radius: 4px; font-weight: 500; font-size: 16px;">
+  Sign up to get the latest on tryouts, coaching sessions, and exclusive Baddies events
+</span><br>
+       <br>
+<div class="header-image-container">
+  <img src="eve.png" alt=" ">
+<br>
+
+<button class="glass-btn">View Schedule </button>
+
+<br>
+
+
+</div>
+      </h2>
+
+
+      </div>
+    </div>
+  </section>
+
+
+
+<br>
+
+<section id="section8" class="relative w-full min-h-screen flex flex-col justify-center items-center overflow-hidden py-16 px-5">
+    
+       
+       
+
+<div class="header-image-container">
+  <img src="bc.png" alt=" ">
+<br><center>
+<span style="background-color: rgba(0, 0, 0, 0.2); color: #fff; padding: 4px 8px; border-radius: 4px; font-weight: 500; font-size: 16px; letter-spacing: 6px; line-height: 2.5;">
+  North Bay Baddies 2030 - 2031 </center>
+</span>
+
+
+<br><br>
+
+
+<br>
+
+
+</div>
+
+
+        <div class="section8-coach-cards">
+
+
+            <!-- Coach 1 -->
+            <div class="section8-coach-card">
+
+
+                <div class="section8-coach-img">
+                    <img src="mg.png" alt="Coach Maggie Schneidereith">
+                </div>
+                <div class="section8-coach-name">Maggie Schneidereith</div>
+                <div class="section8-team-buttons">
+                    <button class="section8-team-btn">North Bay Baddies</button>
+                    <button class="section8-team-btn">East Bay Baddies</button>
+                </div>
+                <div class="section8-coach-bio">
+                    Johns Hopkins attacker (2016–2021), Tewaaraton Award Watch List nominee, Head Coach at UC Santa Barbara, Assistant Coach at UC Davis (2021–2024).
+                </div>
+            </div>
+            <!-- Coach 2 -->
+            <div class="section8-coach-card">
+                <div class="section8-coach-img">
+                    <img src="C2.jpg" alt="Coach Victoria Tucci">
+                </div>
+                <div class="section8-coach-name">Victoria Tucci</div>
+                <div class="section8-team-buttons">
+                    <button class="section8-team-btn">North Bay Baddies</button>
+                </div>
+                <div class="section8-coach-bio">
+                    Assistant Coach - UC Davis. Brings leadership and dedication from her years of elite collegiate experience.
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</section>
+
+ 
+
+<br>
+
+
+
+
+
+
+
+
+
+<div style="
+  width: 100%; 
+  background-color: #6cace4; 
+  padding: 40px 20px; 
+  box-sizing: border-box; 
+  text-align: center; 
+ 
+  color: white;
+
+  /* Background image related */
+  background-image: url('bdys.png');
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: auto 500px; /* adjust height to fit background image height */
+  min-height: 700px; /* set min height same as background image height */
+">
+<br>
+
+<br>
+
+<br> 
+
+ <div class="header-image-container" style="max-width: 600px; margin: 0 auto;">
+    <img src="nws.png" alt=" " style="max-width: 100%; height: auto;">
+  </div>
+  <br>
+  <p style="margin: 0 0 25px; font-size: 1.3em; opacity: 0.9;">
+    We're gearing up for new tryouts,<br>
+    elite coaching sessions, and top-class events<br>
+    and we want you with us! Be the first one who knows all the latest updates
+  </p>
+  <form style="max-width: 500px; margin: 0 auto; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+    <input 
+      type="email" 
+      placeholder="Enter your email address" 
+      style="flex: 1 1 250px; padding: 15px 20px; font-size: 1em; border: none; border-radius: 30px; outline: none;"
+      required
+    >
+   <button class="section7-team-btn">Get Updates</button>
+  </form>
+</div>
+
+
+
+
+    
+    <!-- Section 3 -->
+<section id="EN_section3" class="relative w-full py-16 overflow-hidden gradient-animation-1">
+  <center>
+<span style="background-color: rgba(0, 0, 0, 0.2); color: #fff; padding: 4px 8px; border-radius: 4px; font-weight: 500; font-size: 16px; letter-spacing: 6px; line-height: 2.5;">
+ Every Rep. Every Drill. Every Play. </center>
+</span>
+<br><br>
+
+ <div class="max-w-7xl mx-auto">
+    
+      
+        
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 mb-12">
+            <!-- Polaroid style images with random rotations -->
+            <div class="collage-item polaroid-effect" style="--rotate: -3deg">
+
+                <img src="images/1.jpg" alt=" " class="w-full h-48 object-cover">
+                <p class="text-center mt-2 text-gray-700 font-medium">Compete hard </p>
+
+            </div>
+            
+
+    <!-- Polaroid style images with random rotations -->
+            <div class="collage-item polaroid-effect" style="--rotate: 2deg">
+
+                <img src="images/2.jpg" alt=" " class="w-full h-48 object-cover">
+                <p class="text-center mt-2 text-gray-700 font-medium">Have fun! </p>
+
+            </div>
+            
+
+    <!-- Polaroid style images with random rotations -->
+            <div class="collage-item polaroid-effect" style="--rotate: -5deg">
+
+                <img src="images/3.jpg" alt=" " class="w-full h-48 object-cover">
+                <p class="text-center mt-2 text-gray-700 font-medium">Build skills </p>
+
+            </div>
+            
+
+    <!-- Polaroid style images with random rotations -->
+            <div class="collage-item polaroid-effect" style="--rotate: 4deg">
+
+                <img src="images/4.jpg" alt=" " class="w-full h-48 object-cover">
+                <p class="text-center mt-2 text-gray-700 font-medium">Play live </p>
+
+            </div>
+            
+
+    <!-- Polaroid style images with random rotations -->
+            <div class="collage-item polaroid-effect" style="--rotate: 1deg">
+
+                <img src="images/5.jpg" alt=" " class="w-full h-48 object-cover">
+                <p class="text-center mt-2 text-gray-700 font-medium">Make smart plays </p>
+
+            </div>
+            
+
+    <!-- Polaroid style images with random rotations -->
+            <div class="collage-item polaroid-effect" style="--rotate: -2deg">
+
+                <img src="images/6.jpg" alt=" " class="w-full h-48 object-cover">
+                <p class="text-center mt-2 text-gray-700 font-medium"> Bring the energy</p>
+
+            </div>
+            
+
+    <!-- Polaroid style images with random rotations -->
+            <div class="collage-item polaroid-effect" style="--rotate: 3deg">
+
+                <img src="images/7.jpg" alt=" " class="w-full h-48 object-cover">
+                <p class="text-center mt-2 text-gray-700 font-medium">Sharpen fundamentals </p>
+
+            </div>
+            
+
+    <!-- Polaroid style images with random rotations -->
+            <div class="collage-item polaroid-effect" style="--rotate: 2deg">
+
+                <img src="images/8.jpg" alt=" " class="w-full h-48 object-cover">
+                <p class="text-center mt-2 text-gray-700 font-medium">Boost game IQ </p>
+
+            </div>
+            
+
+
+        </div>
+        
+      
+    </div>
+
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Elfsight Instagram Feed | Untitled Instagram Feed -->
+<script src="https://elfsightcdn.com/platform.js" async></script>
+<div class="elfsight-app-86d1137a-23e4-4296-9be3-74aa14986b75" data-elfsight-app-lazy></div>
+
+  <!-- FOOTER (unchanged) -->
+  <footer class="bg-black text-gray-300 py-12">
+    <div class="container mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <h3 class="text-xl font-archivo text-white mb-4">QUICK LINKS</h3>
+          <ul class="space-y-2">
+            <li>
+              <a href="#" class="hover:text-baddie-pink transition-colors">Home</a>
+            </li>
+            <li>
+              <a href="#teams" class="hover:text-baddie-pink transition-colors">Teams</a>
+            </li>
+            <li>
+              <a href="#schedule" class="hover:text-baddie-pink transition-colors"
+                >Schedule</a
+              >
+            </li>
+            <li>
+              <a href="#about" class="hover:text-baddie-pink transition-colors"
+                >About Us</a
+              >
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xl font-archivo text-white mb-4">CONTACT US</h3>
+          <div class="space-y-3">
+            <div class="flex items-start">
+              <i data-feather="mail" class="mr-3 mt-1 w-4 h-4"></i
+              ><span>Maggie@BaddiesLacrosse.com</span>
+            </div>
+            <div class="flex items-start">
+              <i data-feather="map-pin" class="mr-3 mt-1 w-4 h-4"></i
+              ><span>North Bay - 
+Redwood High School, CA
+</span>
+            </div>
+
+ 
+
+
+ <div class="flex items-start">
+              <i data-feather="map-pin" class="mr-3 mt-1 w-4 h-4"></i
+              ><span>East Bay - 
+Diablo Vista Middle School, CA
+
+
+</span>
+            </div>
+
+
+<div class="flex items-start">
+              <i data-feather="phone" class="mr-3 mt-1 w-4 h-4"></i
+              ><span>+1 888-501-4999
+
+
+
+</span>
+            </div>
+            <div class="flex items-center space-x-4 mt-4">
+              <a href="#" class="hover:text-baddie-pink"
+                ><i data-feather="facebook"></i
+              ></a>
+              <a href="#" class="hover:text-baddie-pink"
+                ><i data-feather="instagram"></i
+              ></a>
+          
+             
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-xl font-archivo text-white mb-4">NEWSLETTER</h3>
+          <p class="mb-4">Stay updated with our latest news and events</p>
+          <form class="flex">
+            <input
+              type="email"
+              placeholder="Your Email"
+              class="px-4 py-2 rounded-l-lg bg-gray-700 text-white focus:ring-baddie-pink w-full"
+            />
+            <button
+              type="submit"
+              class="bg-baddie-pink text-white px-4 py-2 rounded-r-lg hover:bg-opacity-90 transition"
+            >
+              <i data-feather="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="border-t border-gray-800 mt-8 pt-8 text-center">
+        <p>&copy; 2025 BayTown Baddies Lacrosse Club. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    feather.replace();
+
+    // Hero Slideshow
+    const slides = document.querySelectorAll(".hero-slide");
+    const indicators = document.querySelectorAll(".slide-indicator");
+    let currentSlide = 0;
+
+    function showSlide(index) {
+      slides.forEach((s) => s.classList.remove("active"));
+      indicators.forEach((i) => i.classList.remove("active"));
+      slides[index].classList.add("active");
+      indicators[index].classList.add("active");
+      currentSlide = index;
+    }
+
+    function nextSlide() {
+      showSlide((currentSlide + 1) % slides.length);
+    }
+
+    setInterval(nextSlide, 5000);
+    indicators.forEach((ind, i) => ind.addEventListener("click", () => showSlide(i)));
+
+    // News ticker functions
+    let currentIndex = 0;
+    let isPaused = false;
+    let interval;
+    const newsItems = document.querySelectorAll(".news-item");
+    const progressBar = document.getElementById("progress-bar");
+
+    function showNextNews() {
+      newsItems[currentIndex].classList.remove("active");
+      currentIndex = (currentIndex + 1) % newsItems.length;
+      newsItems[currentIndex].classList.add("active");
+      resetProgress();
+    }
+
+    function startRotation() {
+      interval = setInterval(showNextNews, 5000);
+      progressBar.style.transition = "none";
+      progressBar.style.width = "0%";
+      setTimeout(() => {
+        progressBar.style.transition = "width 5s linear";
+        progressBar.style.width = "100%";
+      }, 50);
+    }
+
+    function resetProgress() {
+      progressBar.style.transition = "none";
+      progressBar.style.width = "0%";
+      setTimeout(() => {
+        progressBar.style.transition = "width 5s linear";
+        progressBar.style.width = "100%";
+      }, 50);
+    }
+
+    function toggleNews() {
+      const pauseIcon = document.getElementById("pause-icon");
+      if (isPaused) {
+        startRotation();
+        pauseIcon.setAttribute("data-feather", "pause");
+      } else {
+        clearInterval(interval);
+        progressBar.style.transition = "none";
+        pauseIcon.setAttribute("data-feather", "play");
+      }
+      isPaused = !isPaused;
+      feather.replace();
+    }
+
+    function closeNews() {
+      const bar = document.getElementById("newsBar");
+      bar.style.transition = "opacity 0.5s ease";
+      bar.style.opacity = "0";
+      setTimeout(() => bar.remove(), 300);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      feather.replace();
+      startRotation();
+      section7ShowCoach(0);
+      section7StartRotation();
+    });
+
+    // Section7 coach slider JS (prefixed with section7-)
+    const section7Notifications = document.querySelectorAll(".section7-coach-notification");
+    let section7Current = 0;
+    let section7Interval;
+    let section7Paused = false;
+
+    function section7ShowCoach(index) {
+      section7Notifications.forEach(note => {
+        note.style.display = "none";
+        note.style.animation = "";
+      });
+      section7Notifications[index].style.display = "flex";
+      section7Notifications[index].style.animation = "section7-slideIn 0.8s ease forwards";
+      section7Current = index;
+    }
+
+    function section7NextCoach() {
+      let nextIndex = (section7Current + 1) % section7Notifications.length;
+      section7ShowCoach(nextIndex);
+    }
+
+    function section7PrevCoach() {
+      let prevIndex = (section7Current - 1 + section7Notifications.length) % section7Notifications.length;
+      section7ShowCoach(prevIndex);
+    }
+
+    function section7StartRotation() {
+      section7Interval = setInterval(section7NextCoach, 4000);
+    }
+
+    function section7StopRotation() {
+      clearInterval(section7Interval);
+    }
+
+    // Controls
+    const section7PauseBtn = document.getElementById("section7-pause-btn");
+    const section7NextBtn = document.getElementById("section7-next-btn");
+    const section7PrevBtn = document.getElementById("section7-prev-btn");
+
+    section7PauseBtn.addEventListener("click", () => {
+      const icon = section7PauseBtn.querySelector("i");
+      if (!section7Paused) {
+        section7StopRotation();
+        icon.setAttribute("data-feather", "play");
+        section7Paused = true;
+      } else {
+        section7StartRotation();
+        icon.setAttribute("data-feather", "pause");
+        section7Paused = false;
+      }
+      feather.replace();
+    });
+
+    section7NextBtn.addEventListener("click", section7NextCoach);
+    section7PrevBtn.addEventListener("click", section7PrevCoach);
+  </script>
+</body>
+</html>
